@@ -273,3 +273,36 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 .card .mt .go { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--nr-p3); }
 .back-link { display: inline-flex; align-items: center; gap: 2px; margin-bottom: 18px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--nr-p3); cursor: pointer; }
 .back-link:hover { text-decoration: underline; }
+
+/* 강의 이력(강의자료 탭) */
+.hist-stats { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hist-stats li { background: var(--nr-band); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+.hist-stats b { font-size: 28px; font-weight: 800; color: var(--nr-p2); line-height: 1.2; }
+.hist-stats span { font-size: 14px; color: var(--nr-sub); font-weight: 600; }
+.hist-year + .hist-year { margin-top: 28px; }
+.hist-year h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 18px; color: #000; }
+.hist-year h4 span { font-size: 14px; font-weight: 600; color: var(--nr-gray); }
+.hist-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--nr-p2); }
+.hist-list li { display: grid; grid-template-columns: 140px minmax(0, 1fr) 220px 64px 104px; gap: 14px; align-items: center; padding: 12px 6px; border-bottom: 1px solid var(--nr-line); font-size: 15px; }
+.hist-list li.next { background: #f5f8ff; }
+.hist-list .d { font-weight: 700; color: #33363d; }
+.hist-list .t b { display: block; font-weight: 700; color: #000; line-height: 1.45; }
+.hist-list small { display: block; margin-top: 2px; font-size: 13px; color: var(--nr-gray); line-height: 1.45; }
+.hist-list .o { color: var(--nr-sub); line-height: 1.45; }
+.hist-list .h { color: var(--nr-sub); text-align: right; }
+.hist-list .s { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.hist-go { border: 1px solid var(--nr-p3); background: #fff; color: var(--nr-p3); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.hist-go:hover { background: var(--nr-p3); color: #fff; }
+.hist-note { margin-top: 10px; font-size: 13px; color: var(--nr-gray); }
+@media (max-width: 900px) {
+  .hist-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hist-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 2px; }
+  .hist-list .d { grid-column: 1; font-size: 14px; }
+  .hist-list .s { grid-column: 2; grid-row: 1; }
+  .hist-list .t, .hist-list .o { grid-column: 1 / -1; }
+  .hist-list .o { font-size: 14px; }
+  .hist-list .h { display: none; }
+}
+
+.tile.flash { box-shadow: 0 0 0 3px var(--nr-yellow), 0 0 14px rgba(219,219,219,.6); transition: box-shadow .3s; }
+.hist-basis { margin: 0 0 8px; text-align: right; font-size: 13px; color: var(--nr-gray); }

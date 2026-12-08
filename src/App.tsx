@@ -6,7 +6,8 @@ import { Header, TABS } from './components/Header';
 import { Footer } from './components/Footer';
 import { TopButton } from './components/TopButton';
 import { ToolRow } from './components/ToolCard';
-import { LectureTab } from './components/LectureTab';
+import { LectureTab, LEC_SUBS, type LecSub } from './components/LectureTab';
+import { HISTORY_COUNT } from './components/LectureHistory';
 import { VideoTab } from './components/VideoTab';
 import { WEBTOONS } from './components/WebtoonTab';
 import { ContentTab, CONTENT_SUBS, type ContentSub } from './components/ContentTab';
@@ -36,8 +37,10 @@ const SUBS: string[] = ['webtoon', 'games'];
 const fromHash = (): Tab => {
   const h = window.location.hash.slice(1).split('/')[0];
   if (SUBS.includes(h)) return 'content';
+  if (h === 'history') return 'lectures';
   return h === 'lectures' || h === 'guides' || h === 'videos' || h === 'content' ? h : 'tools';
 };
+const lecSubFromHash = (): LecSub => (window.location.hash.slice(1) === 'history' ? 'history' : 'list');
 const subFromHash = (): ContentSub => (window.location.hash.slice(1) === 'games' ? 'games' : 'webtoon');
 /** #webtoon/18-00 → 작품 18-00 회차 목록 */
 const seriesFromHash = (): string | undefined => {
@@ -50,6 +53,8 @@ const COUNTS: Record<ContentSub, number> = { webtoon: WEBTOONS.length, games: ga
 /** 하위 메뉴는 AI 콘텐츠에만 둔다 */
 const subsOf = (tab: Tab): LnbSub[] => (tab === 'content'
   ? CONTENT_SUBS.map((s) => ({ id: s.id, label: s.label, count: COUNTS[s.id] }))
+  : tab === 'lectures'
+  ? LEC_SUBS.map((s) => ({ id: s.id, label: s.label, count: s.id === 'history' ? HISTORY_COUNT : undefined }))
   : []);
 
 const CopyUrl: React.FC = () => {
@@ -73,8 +78,9 @@ export default function App() {
   const [tab, setTabState] = useState<Tab>(fromHash);
   const [sub, setSubState] = useState<ContentSub>(subFromHash);
   const [series, setSeries] = useState<string | undefined>(seriesFromHash);
+  const [lecSub, setLecSubState] = useState<LecSub>(lecSubFromHash);
   useEffect(() => {
-    const on = () => { setTabState(fromHash()); setSubState(subFromHash()); setSeries(seriesFromHash()); };
+    const on = () => { setTabState(fromHash()); setSubState(subFromHash()); setSeries(seriesFromHash()); setLecSubState(lecSubFromHash()); };
     window.addEventListener('hashchange', on);
     window.addEventListener('popstate', on);
     return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on); };
@@ -93,15 +99,25 @@ export default function App() {
     history.replaceState(null, '', `#${s}`);
     window.scrollTo({ top: 0 });
   };
+  /** 강의자료 하위 화면: 강의 목록(#lectures) · 강의 이력(#history) */
+  const setLecSub = (s: LecSub) => {
+    setTabState('lectures');
+    setLecSubState(s);
+    history.replaceState(null, '', s === 'history' ? '#history' : '#lectures');
+    window.scrollTo({ top: 0 });
+  };
   const setTab = (t: Tab) => {
     if (t === 'content') { setSub(tab === 'content' ? sub : 'webtoon'); return; }
+    if (t === 'lectures') { setLecSub(tab === 'lectures' ? lecSub : 'list'); return; }
     setTabState(t);
     history.replaceState(null, '', t === 'tools' ? window.location.pathname : `#${t}`);
     window.scrollTo({ top: 0 });
   };
   const cs = CONTENT_SUBS.find((s) => s.id === sub)!;
   const curSeries = tab === 'content' && sub === 'webtoon' ? WEBTOONS.find((s) => s.id === series) : undefined;
-  const page = tab === 'content' ? { title: cs.label, desc: cs.desc } : PAGE[tab];
+  const ls = LEC_SUBS.find((s) => s.id === lecSub)!;
+  const page = tab === 'content' ? { title: cs.label, desc: cs.desc }
+    : tab === 'lectures' && lecSub === 'history' ? { title: ls.label, desc: ls.desc } : PAGE[tab];
   const subs = useMemo(() => subsOf(tab), [tab]);
   const label = TABS.find((t) => t.id === tab)?.label ?? '';
   const by = (id: string) => workTools.filter((t) => t.status === id).length;
@@ -114,7 +130,8 @@ export default function App() {
       <div className="sub-wrap">
         <div className="sub-band" aria-hidden="true" />
         <div className="box sub">
-          <Lnb tab={tab} setTab={setTab} subs={subs} sub={sub} setSub={(s) => setSub(s as ContentSub)} />
+          <Lnb tab={tab} setTab={setTab} subs={subs} sub={tab === 'lectures' ? lecSub : sub}
+            setSub={(s) => (tab === 'lectures' ? setLecSub(s as LecSub) : setSub(s as ContentSub))} />
 
           <main id="container" tabIndex={-1}>
             <div className="crumb">
@@ -134,6 +151,12 @@ export default function App() {
                     </>
                   ) : <span className="cur">{cs.label}</span>}
                 </>
+              ) : tab === 'lectures' ? (
+                <>
+                  <span>{label}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--nr-gray)]" aria-hidden="true" />
+                  <span className="cur">{ls.label}</span>
+                </>
               ) : <span className="cur">{label}</span>}
               <CopyUrl />
             </div>
@@ -144,7 +167,7 @@ export default function App() {
                 <p>{page.desc}</p>
               </div>
 
-              {tab === 'lectures' ? <LectureTab /> : tab === 'guides' ? <GuideTab /> : tab === 'videos' ? <VideoTab /> : tab === 'content' ? <ContentTab sub={sub} setSub={setSub} series={series} openSeries={openSeries} games={games} statusOf={statusOf} counts={COUNTS} /> : (
+              {tab === 'lectures' ? <LectureTab sub={lecSub} setSub={setLecSub} /> : tab === 'guides' ? <GuideTab /> : tab === 'videos' ? <VideoTab /> : tab === 'content' ? <ContentTab sub={sub} setSub={setSub} series={series} openSeries={openSeries} games={games} statusOf={statusOf} counts={COUNTS} /> : (
                 <>
                   <section className="hero" aria-label="업무 도구 현황">
                     <p className="big nr-title">직접 만든 업무 도구 <em>{workTools.length}개</em>, 바로 열어 쓰세요</p>

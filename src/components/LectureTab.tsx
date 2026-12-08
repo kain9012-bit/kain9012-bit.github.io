@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, ExternalLink, FileText, Link2, Presentation } from 'lucide-react';
 import type { Lecture } from '../types';
 import { Badge, EmptyState, SecHead } from './Ui';
+import { LectureHistory } from './LectureHistory';
 
 /** 강의 목록은 강의자료실 한 곳에서만 관리한다. 여기서는 그 lectures.js 를 읽어 보여줄 뿐이다. */
 export const HUB = 'https://kain9012-bit.github.io/ai-lecture-hub/';
@@ -41,9 +42,15 @@ const loadLectures = () => {
   return cache;
 };
 
+export type LecSub = 'list' | 'history';
+export const LEC_SUBS: { id: LecSub; label: string; desc: string }[] = [
+  { id: 'list', label: '강의 목록', desc: '연수에서 쓴 강의안과 실습파일을 모았습니다. 필요한 자료를 바로 열어 보거나 내려받아 쓰세요.' },
+  { id: 'history', label: '강의 이력', desc: '2025년부터 출강한 강의를 모두 모았습니다. 강의안이 있는 강의는 「자료」를 누르면 바로 갑니다.' },
+];
+
 const FILE_ICON = { slides: Presentation, pdf: FileText, zip: Download, link: Link2 } as const;
 
-export const LectureTab: React.FC = () => {
+export const LectureTab: React.FC<{ sub: LecSub; setSub: (s: LecSub) => void }> = ({ sub, setSub }) => {
   const [list, setList] = useState<Lecture[] | null>(null);
   const [fail, setFail] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -55,8 +62,31 @@ export const LectureTab: React.FC = () => {
 
   const done = list?.filter((l) => when(l.date).done).length ?? 0;
 
+  /** 강의 이력의 「자료」 → 강의 목록으로 바꾼 뒤 그 카드로 이동 */
+  const goCard = (id: string) => {
+    setSub('list');
+    setTimeout(() => {
+      const el = document.getElementById(`lec-${id}`);
+      el?.scrollIntoView({ block: 'center' });
+      el?.querySelector('article')?.classList.add('flash');
+      setTimeout(() => el?.querySelector('article')?.classList.remove('flash'), 1600);
+    }, 60);
+  };
+
+  const tabs = (
+    <div className="subtabs" role="tablist" aria-label="강의자료 하위 메뉴">
+      {LEC_SUBS.map((s) => (
+        <button key={s.id} type="button" role="tab" aria-selected={sub === s.id} className={sub === s.id ? 'on' : ''}
+          onClick={() => setSub(s.id)}>{s.label}</button>
+      ))}
+    </div>
+  );
+
+  if (sub === 'history') return <>{tabs}<LectureHistory lectures={list} onGo={goCard} /></>;
+
   return (
     <>
+      {tabs}
       {/* 강의 중에 바로 들어가야 하는 곳이라 목록보다 앞에 둔다 */}
       <section className="hero" aria-label="강의 소통방">
         <p className="big nr-title">
@@ -88,7 +118,7 @@ export const LectureTab: React.FC = () => {
             {list.map((l) => {
               const w = when(l.date);
               return (
-                <li key={l.id} className="min-w-0">
+                <li key={l.id} id={`lec-${l.id}`} className="min-w-0 scroll-mt-24">
                   <article className={`tile ${w.done ? '' : 'next'} flex flex-col h-full p-5 sm:p-6`}>
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[15px] font-bold text-[#33363d] tabular-nums">{w.label}</span>
