@@ -1,5 +1,21 @@
 [
   {
+    "id": "eduadmin-guide-making",
+    "date": "2026.12",
+    "title": "교데통 따라하기 만든 방법",
+    "subtitle": "진짜 화면 위에 짚어 주는 안내서",
+    "summary": "저장한 교데통 화면 위에 따라하기·둘러보기·매뉴얼·실습 과제를 얹은 방법. 다른 기관이 그대로 쓸 수 있는 요청문 전문까지.",
+    "points": [
+      "화면 저장본",
+      "질의 언어",
+      "공식 매뉴얼 대조",
+      "요청문 전문"
+    ],
+    "sections": 10,
+    "href": "guides/eduadmin-guide-making.html",
+    "thumb": "guides/eduadmin-guide-making-thumb.jpg"
+  },
+  {
     "id": "3d-plaza-making",
     "date": "2026.11",
     "title": "AI로 3D 광장 만들기",
