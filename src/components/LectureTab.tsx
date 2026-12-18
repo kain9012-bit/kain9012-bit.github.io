@@ -3,6 +3,7 @@ import { Download, ExternalLink, FileText, Link2, Presentation } from 'lucide-re
 import type { Lecture } from '../types';
 import { Badge, EmptyState, SecHead } from './Ui';
 import { LectureHistory } from './LectureHistory';
+import { PracticeList } from './PracticeList';
 
 /** 강의 목록은 강의자료실 한 곳에서만 관리한다. 여기서는 그 lectures.js 를 읽어 보여줄 뿐이다. */
 export const HUB = 'https://kain9012-bit.github.io/ai-lecture-hub/';
@@ -42,9 +43,10 @@ const loadLectures = () => {
   return cache;
 };
 
-export type LecSub = 'list' | 'history';
+export type LecSub = 'list' | 'practices' | 'history';
 export const LEC_SUBS: { id: LecSub; label: string; desc: string }[] = [
   { id: 'list', label: '강의 목록', desc: '연수에서 쓴 강의안과 실습파일을 모았습니다. 필요한 자료를 바로 열어 보거나 내려받아 쓰세요.' },
+  { id: 'practices', label: '실습자료', desc: '바이브코딩 실습을 쉬운 것부터 모았습니다. HTML 웹앱 · 크롬 확장 프로그램 · 구글 앱스크립트를 다 같이 따라 만듭니다.' },
   { id: 'history', label: '강의 이력', desc: '2025년부터 출강한 강의를 모두 모았습니다. 강의안이 있는 강의는 「자료」를 누르면 바로 갑니다.' },
 ];
 
@@ -83,6 +85,7 @@ export const LectureTab: React.FC<{ sub: LecSub; setSub: (s: LecSub) => void }> 
   );
 
   if (sub === 'history') return <>{tabs}<LectureHistory lectures={list} onGo={goCard} /></>;
+  if (sub === 'practices') return <>{tabs}<PracticeList /></>;
 
   return (
     <>

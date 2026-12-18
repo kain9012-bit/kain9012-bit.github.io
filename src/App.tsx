@@ -37,10 +37,13 @@ const SUBS: string[] = ['webtoon', 'games'];
 const fromHash = (): Tab => {
   const h = window.location.hash.slice(1).split('/')[0];
   if (SUBS.includes(h)) return 'content';
-  if (h === 'history') return 'lectures';
+  if (h === 'history' || h === 'practices') return 'lectures';
   return h === 'lectures' || h === 'guides' || h === 'videos' || h === 'content' ? h : 'tools';
 };
-const lecSubFromHash = (): LecSub => (window.location.hash.slice(1) === 'history' ? 'history' : 'list');
+const lecSubFromHash = (): LecSub => {
+  const h = window.location.hash.slice(1);
+  return h === 'history' || h === 'practices' ? h : 'list';
+};
 const subFromHash = (): ContentSub => (window.location.hash.slice(1) === 'games' ? 'games' : 'webtoon');
 /** #webtoon/18-00 → 작품 18-00 회차 목록 */
 const seriesFromHash = (): string | undefined => {
@@ -99,11 +102,11 @@ export default function App() {
     history.replaceState(null, '', `#${s}`);
     window.scrollTo({ top: 0 });
   };
-  /** 강의자료 하위 화면: 강의 목록(#lectures) · 강의 이력(#history) */
+  /** 강의자료 하위 화면: 강의 목록(#lectures) · 실습자료(#practices) · 강의 이력(#history) */
   const setLecSub = (s: LecSub) => {
     setTabState('lectures');
     setLecSubState(s);
-    history.replaceState(null, '', s === 'history' ? '#history' : '#lectures');
+    history.replaceState(null, '', s === 'list' ? '#lectures' : `#${s}`);
     window.scrollTo({ top: 0 });
   };
   const setTab = (t: Tab) => {
@@ -117,7 +120,7 @@ export default function App() {
   const curSeries = tab === 'content' && sub === 'webtoon' ? WEBTOONS.find((s) => s.id === series) : undefined;
   const ls = LEC_SUBS.find((s) => s.id === lecSub)!;
   const page = tab === 'content' ? { title: cs.label, desc: cs.desc }
-    : tab === 'lectures' && lecSub === 'history' ? { title: ls.label, desc: ls.desc } : PAGE[tab];
+    : tab === 'lectures' && lecSub !== 'list' ? { title: ls.label, desc: ls.desc } : PAGE[tab];
   const subs = useMemo(() => subsOf(tab), [tab]);
   const label = TABS.find((t) => t.id === tab)?.label ?? '';
   const by = (id: string) => workTools.filter((t) => t.status === id).length;
