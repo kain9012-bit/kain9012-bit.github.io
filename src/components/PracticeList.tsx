@@ -6,7 +6,7 @@ import { HUB } from './LectureTab';
 /** 강의자료실(ai-lecture-hub)의 practices.js 항목 */
 export interface Practice {
   id: string;
-  tool: 'prep' | 'html' | 'ext' | 'gas';
+  tool: 'prep' | 'html' | 'ext' | 'gas' | 'more';
   level: number;
   title: string;
   short: string;
@@ -41,6 +41,7 @@ const GROUPS: { tool: Practice['tool']; title: string; note: string }[] = [
   { tool: 'html', title: 'HTML 웹앱', note: '내 컴퓨터에서 여는 작은 프로그램' },
   { tool: 'ext', title: '크롬 확장 프로그램', note: '지금 보는 웹 화면 위의 도우미 단추' },
   { tool: 'gas', title: '구글 앱스크립트', note: '구글 시트에 붙이는 자동 일꾼' },
+  { tool: 'more', title: '더 나아가기', note: '데스크톱 앱 · CLI · 스킬 · MCP · 플러그인 설치' },
 ];
 
 /** ★ 3.4 → 별 다섯 개 중 채운 만큼 */
@@ -102,6 +103,7 @@ export const PracticeList: React.FC = () => {
                     <article className="tile flex flex-col h-full p-5 sm:p-6">
                       <div className="flex items-center justify-between gap-3 min-h-[26px]">
                         {p.tool === 'prep' ? <Badge tone="amber">API 키</Badge>
+                          : p.tool === 'more' ? <Badge tone="green">설치 안내</Badge>
                           : p.guide ? <Badge tone="navy">먼저 보기</Badge> : <Stars v={p.level} />}
                       </div>
                       <h3 className="mt-3 text-[19px] font-extrabold leading-snug text-black">{p.title}</h3>
